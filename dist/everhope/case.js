@@ -51,17 +51,49 @@
   const showScene = n => { if (n === scene) return; scene = n; scenes.forEach((s, i) => s.classList.toggle('on', i === n)); stages.forEach((b, i) => i === Math.max(0, n - 1) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
   stages.forEach((b, i) => b.addEventListener('click', () => { const r = drive.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * ([0, 2, 3][i] + .4) / 4, behavior: reduced.matches ? 'auto' : 'smooth' }); }));
   // figures count up once, the first time they are seen
-  const count = page.querySelector('[data-count]');
-  const counter = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return; counter.disconnect(); if (reduced.matches) return;
-    const t0 = performance.now(), nums = [...count.querySelectorAll('[data-n]')];
-    const tick = t => { const p = clamp((t - t0) / 1100); nums.forEach(n => { n.textContent = Math.round(n.dataset.n * (1 - (1 - p) ** 3)); }); if (p < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  }, { threshold: .4 });
-  counter.observe(count);
+  page.querySelectorAll('[data-count]').forEach(count => {
+    const counter = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; counter.disconnect(); if (reduced.matches) return;
+      const t0 = performance.now(), nums = [...count.querySelectorAll('[data-n]')];
+      const tick = t => { const p = clamp((t - t0) / 1100); nums.forEach(n => { n.textContent = (n.dataset.n * (1 - (1 - p) ** 3)).toFixed(n.dataset.n.includes('.') ? 1 : 0); }); if (p < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }, { threshold: .4 });
+    counter.observe(count);
+  });
   const dock = document.querySelector('.dock');
   const links = [...dock.querySelectorAll('a')];
   const chapters = links.map(a => page.querySelector('[data-chapter="' + a.dataset.to + '"]'));
+  // the burden: a dandelion with one seed per person in 100
+  const burden = page.querySelector('[data-burden]'), clock = burden.querySelector('.clock'), picks = [...burden.querySelectorAll('.burden-nav button')];
+  const spread = Array.from({ length: 100 }, (_, i) => {
+    const a = (i * 137.508) % 360, r = 262 * Math.sqrt((i + 12) / 112), rad = (a - 90) * Math.PI / 180;
+    const at = (d, turn = 0, fx = 320, fy = 300) => `${(fx + d * Math.cos(rad + turn)).toFixed(1)} ${(fy + d * Math.sin(rad + turn)).toFixed(1)}`;
+    const x = 320 + r * Math.cos(rad), y = 300 + r * Math.sin(rad);
+    return { a, d: `M${at(26)}L${at(r)}` + [-1.05, -.55, 0, .55, 1.05].map(t => `M${at(r)}L${at(17, t, x, y)}`).join('') };
+  }).sort((p, q) => p.a - q.a);
+  clock.innerHTML = '<path class="stem" d="M320 326C326 470 300 600 330 760"/><g class="head">' + spread.map((s, k) => `<path style="--k:${k}" d="${s.d}"/>`).join('') + '<circle cx="320" cy="300" r="13" fill="#cf0337"/></g>';
+  const dots = [...clock.querySelectorAll('.head path')], big = burden.querySelector('p[data-big]'), line = burden.querySelector('p[data-say]');
+  let picked = -1, tour;
+  const pick = i => {
+    if (i === picked) return; picked = i; const b = picks[i];
+    picks.forEach((p, k) => p.setAttribute('aria-pressed', k === i)); dots.forEach((d, k) => d.classList.toggle('hit', k < +b.dataset.litN));
+    [[big, b.dataset.big], [line, b.dataset.say]].forEach(([el, text]) => { el.textContent = text; el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); });
+  };
+  picks.forEach((b, i) => b.addEventListener('click', () => { clearInterval(tour); pick(i); }));
+  const seen = (el, fn, threshold) => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { threshold }); o.observe(el); };
+  // it plays through once, then stays where it is; choosing a figure stops it
+  seen(clock, () => { pick(0); if (!reduced.matches) tour = setInterval(() => { if (picked === picks.length - 1) clearInterval(tour); else pick(picked + 1); }, 3200); }, .5);
+  const peaks = page.querySelector('[data-draw]'); [...peaks.children].forEach((li, k) => li.style.setProperty('--k', k));
+  seen(peaks, () => peaks.classList.add('drawn'), .15);
+  // digital: one dot per page, carousels to choose from, and the old site drifting past as the page scrolls
+  const field = page.querySelector('[data-field]');
+  field.querySelectorAll('.dots').forEach(d => [...d.children].forEach((x, k) => x.style.setProperty('--k', k)));
+  seen(field.querySelector('ol'), () => field.classList.add('grown'), .2);
+  const deckBox = page.querySelector('[data-decks]'), deckTabs = [...deckBox.querySelectorAll('.burden-nav button')], decks = [...deckBox.querySelectorAll('.deck')];
+  deckTabs.forEach((b, i) => b.addEventListener('click', () => { deckTabs.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); decks.forEach((x, k) => { x.hidden = k !== i; }); decks[i].querySelector('.strip').scrollLeft = 0; }));
+  const pan = page.querySelector('[data-pan]'), panned = pan.firstElementChild;
+  page.querySelector('.tally').innerHTML = Array.from({ length: 60 }, (_, i) => i === 37 ? '<i class="in"></i>' : '<i></i>').join('');
+  const divides = [...page.querySelectorAll('[data-divide]')];
   let queued = false;
   function render() {
     queued = false;
@@ -75,10 +107,13 @@
         w.style.color = `rgb(${grey},${grey},${grey})`;
       });
     }
+    divides.forEach(d => d.style.setProperty('--p', reduced.matches ? 1 : clamp((h * .95 - d.getBoundingClientRect().top) / (h * .6)).toFixed(4)));
     const g = geo.getBoundingClientRect();
     if (g.top < h && g.bottom > 0) drawLogo(clamp(-g.top / (g.height - h)) * .9999);
     const d = drive.getBoundingClientRect();
     if (d.top < h && d.bottom > 0) showScene(Math.min(3, Math.floor(clamp(-d.top / (d.height - h)) * 4)));
+    const w = pan.getBoundingClientRect();
+    if (!reduced.matches && w.top < h && w.bottom > 0) panned.style.transform = `translateY(${-(panned.offsetHeight - w.height) * clamp((h * .55 - w.top) / (h * .9))}px)`;
     const f = flip.getBoundingClientRect();
     flip.classList.toggle('done', f.top + f.height / 2 < h * .5);
     const first = chapters[0].getBoundingClientRect().top, end = page.querySelector('.numbers').getBoundingClientRect().top;
@@ -98,9 +133,9 @@
     strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); } });
     strip.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges); new ResizeObserver(edges).observe(strip); edges();
   });
-  const picture = document.querySelector('#picture'), big = picture.querySelector('img');
+  const picture = document.querySelector('#picture'), shown = picture.querySelector('img');
   page.querySelectorAll('.zoom').forEach(b => b.addEventListener('click', () => {
-    const img = b.querySelector('img'); big.src = img.currentSrc || img.src; big.alt = img.alt; picture.showModal();
+    const img = b.querySelector('img'); shown.src = img.currentSrc || img.src; shown.alt = img.alt; picture.showModal();
   }));
   picture.addEventListener('click', () => picture.close());
   render();
