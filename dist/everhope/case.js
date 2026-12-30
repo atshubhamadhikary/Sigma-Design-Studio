@@ -50,16 +50,19 @@
   let scene = 0;
   const showScene = n => { if (n === scene) return; scene = n; scenes.forEach((s, i) => s.classList.toggle('on', i === n)); stages.forEach((b, i) => i === Math.max(0, n - 1) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
   stages.forEach((b, i) => b.addEventListener('click', () => { const r = drive.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * ([0, 2, 3][i] + .4) / 4, behavior: reduced.matches ? 'auto' : 'smooth' }); }));
-  // figures count up once, the first time they are seen
-  page.querySelectorAll('[data-count]').forEach(count => {
-    const counter = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return; counter.disconnect(); if (reduced.matches) return;
-      const t0 = performance.now(), nums = [...count.querySelectorAll('[data-n]')];
-      const tick = t => { const p = clamp((t - t0) / 1100); nums.forEach(n => { n.textContent = (n.dataset.n * (1 - (1 - p) ** 3)).toFixed(n.dataset.n.includes('.') ? 1 : 0); }); if (p < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    }, { threshold: .4 });
-    counter.observe(count);
-  });
+  // things that play once wait until they are properly in view, not at the bottom edge; anything already scrolled past plays too
+  let waiting = [];
+  const arrive = (el, fn) => waiting.push([el, fn]);
+  const arrivals = h => { waiting = waiting.filter(([el, fn]) => { const r = el.getBoundingClientRect(); if (!r.height || r.top + Math.min(r.height / 2, h * .25) > h * .72) return true; fn(); return false; }); };
+  // figures start at zero and count up
+  const countUp = (box, ms) => {
+    if (reduced.matches) return;
+    const nums = [...box.querySelectorAll('[data-n]')], put = p => nums.forEach(n => { n.textContent = Math.round(n.dataset.n * (1 - (1 - p) ** 3)); });
+    nums.forEach(n => { const whole = n.closest('dd, strong'); whole.setAttribute('role', 'img'); whole.setAttribute('aria-label', whole.textContent); });
+    put(0);
+    arrive(box, () => { const t0 = performance.now(), tick = t => { const p = clamp((t - t0) / ms); put(p); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  };
+  page.querySelectorAll('[data-count]').forEach(box => countUp(box, 1600));
   const dock = document.querySelector('.dock');
   const links = [...dock.querySelectorAll('a')];
   const chapters = links.map(a => page.querySelector('[data-chapter="' + a.dataset.to + '"]'));
@@ -82,13 +85,14 @@
   picks.forEach((b, i) => b.addEventListener('click', () => { clearInterval(tour); pick(i); }));
   const seen = (el, fn, threshold) => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { threshold }); o.observe(el); };
   // it plays through once, then stays where it is; choosing a figure stops it
-  seen(clock, () => { pick(0); if (!reduced.matches) tour = setInterval(() => { if (picked === picks.length - 1) clearInterval(tour); else pick(picked + 1); }, 3200); }, .5);
+  arrive(clock, () => { pick(0); if (!reduced.matches) tour = setInterval(() => { if (picked === picks.length - 1) clearInterval(tour); else pick(picked + 1); }, 3200); });
   const peaks = page.querySelector('[data-draw]'); [...peaks.children].forEach((li, k) => li.style.setProperty('--k', k));
-  seen(peaks, () => peaks.classList.add('drawn'), .15);
+  arrive(peaks, () => peaks.classList.add('drawn'));
   // digital: one dot per page, carousels to choose from, and the old site drifting past as the page scrolls
   const field = page.querySelector('[data-field]');
   field.querySelectorAll('.dots').forEach(d => [...d.children].forEach((x, k) => x.style.setProperty('--k', k)));
-  seen(field.querySelector('ol'), () => field.classList.add('grown'), .2);
+  arrive(field.querySelector('ol'), () => field.classList.add('grown'));
+  countUp(field.querySelector('.field-head'), 1600);
   const deckBox = page.querySelector('[data-decks]'), deckTabs = [...deckBox.querySelectorAll('.burden-nav button')], decks = [...deckBox.querySelectorAll('.deck')];
   deckTabs.forEach((b, i) => b.addEventListener('click', () => { deckTabs.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); decks.forEach((x, k) => { x.hidden = k !== i; }); decks[i].querySelector('.strip').scrollLeft = 0; }));
   const pans = [...page.querySelectorAll('[data-pan]')], site = page.querySelector('[data-site]');
@@ -99,6 +103,7 @@
     queued = false;
     if (!page.offsetParent && !page.getClientRects().length) return;
     const h = innerHeight, line = h * .62;
+    arrivals(h);
     if (!reduced.matches) {
       words.forEach(w => {
         const r = w.getBoundingClientRect();
