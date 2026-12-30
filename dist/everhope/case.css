@@ -513,3 +513,16 @@
 }
 .case .feed.square{--foot:calc(64px + var(--s)/4)}.case .square .zoom{aspect-ratio:1}
 .case .square .post-foot::after{content:"";display:block;height:28px;margin-top:20px;background:linear-gradient(#ececec 9px,transparent 9px 19px,#ececec 19px) 0 0/78% 100% no-repeat}
+/* one spacing scale for the whole page: chapter > section > next block > heading to its picture > heading to its text */
+.case{--g-chapter:120px;--g-section:112px;--g-block:56px;--g-lead:40px;--g-text:20px}
+@media(max-width:760px){.case{--g-chapter:80px;--g-section:72px;--g-block:40px;--g-lead:28px;--g-text:16px}}
+.case .chapter:has(>.divide){padding-top:var(--g-chapter)}.case .divide{margin-bottom:calc(var(--g-chapter)*.7)}
+.case .chapter,.case .burden,.case .what,.case .intro-lit,.case .beat,.case [data-chapter=brand] .beat,.case .flip,.case .numbers,.case .closing{padding-top:var(--g-section)}
+.case .intro-lit{padding-bottom:0}
+.case .col p.lit{margin-block:0}.case .col p.lit+*{margin-top:var(--g-lead)}
+.case .visual,.case .burden-panel,.case .feats,.case .booths,.case .rooms-grid,.case .geo,.case .figures{margin-top:var(--g-lead)}
+.case .after,.case .films,.case .clips:not(.three),.case .said,.case .statics,.case .drive,.case .notes,.case .notes+.visual,.case .drive+.visual{margin-top:var(--g-block)}
+.case .next{margin-top:var(--g-section)}
+.case .chapter>.col>h2,.case .sub{margin-bottom:var(--g-text)}
+.case .geo{height:380vh}.case .drive{height:360vh}
+.case [data-chapter=brand]>.col:first-of-type>h2{margin-bottom:28px}
