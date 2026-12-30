@@ -153,18 +153,34 @@
     if (on) o.timer = setTimeout(() => o.el.classList.add('settled'), 700);
   }
   objects.forEach(o => o.el.querySelectorAll('a').forEach(a => { a.tabIndex = -1; }));
-  // Opening a gap can add a line. Reserve the taller height so nothing below it jumps.
-  function reserveHeights() {
-    const stories = [...new Set([...objects.map(o => o.el), ...specials].map(el => el.closest('.story')))];
-    const widened = specials.filter(el => el.matches('.social,.campaigns') && !el.classList.contains('active'));
+  // Break every line where it will break once its gaps are open. The words can then slide
+  // along their own line to make room, and none of them ever drops to the next one.
+  function lockLines() {
+    const opening = [...objects.map(o => o.el), ...specials.filter(el => el.matches('.social,.campaigns'))];
+    const stories = [...new Set(opening.map(el => el.closest('.story')))];
+    root.querySelectorAll('.lock').forEach(br => br.remove());
     root.classList.add('measuring');
-    widened.forEach(el => el.classList.add('active'));
-    stories.forEach(p => { p.style.minHeight = ''; });
     objects.forEach(o => o.el.classList.add('on'));
-    const open = stories.map(p => p.offsetHeight);
-    objects.forEach(o => o.el.classList.toggle('on', o.on));
-    stories.forEach((p, i) => { p.style.minHeight = `${open[i]}px`; });
+    const widened = specials.filter(el => opening.includes(el) && !el.classList.contains('active'));
+    widened.forEach(el => el.classList.add('active'));
+    const starts = [];
+    stories.forEach(p => {
+      let line = null;
+      p.querySelectorAll('.opening,.brand-object,.word,.special,.reel-wrap').forEach(el => {
+        if (getComputedStyle(el).display === 'block') return;
+        const rects = el.getClientRects();
+        const middle = r => r.top + r.height / 2;
+        const top = middle(rects[0]);
+        if (line !== null && top - line > 20) starts.push(el.closest('.hold') || el.closest('.cta') || el);
+        line = middle(rects[rects.length - 1]);
+      });
+    });
+    [...new Set(starts)].forEach(el => {
+      const br = document.createElement('br'); br.className = 'lock';
+      if (el.previousElementSibling?.tagName !== 'BR') el.before(br);
+    });
     widened.forEach(el => el.classList.remove('active'));
+    objects.forEach(o => o.el.classList.toggle('on', o.on));
     void root.offsetWidth;
     root.classList.remove('measuring');
   }
@@ -194,7 +210,7 @@
     });
     objects.forEach(o => {
       const p = seen.get(o.cue);
-      setObject(o, o.on ? p > .2 || o.el.contains(document.activeElement) : p > .6 && myTurn(o.el));
+      setObject(o, o.on ? p > .2 || o.el.contains(document.activeElement) : p > .5 && myTurn(o.el));
     });
     // Wait for the photos: opening their gap moves the reel to its final place.
     reel.classList.toggle('revealed', objects[0].on && y > 60 && reelTop < h * .76);
@@ -205,7 +221,7 @@
   function requestRender() { if (!queued) { queued = true; requestAnimationFrame(render); } }
   addEventListener('scroll', requestRender, { passive:true });
   let lastWidth = 0;
-  function layout() { if (innerWidth !== lastWidth) { lastWidth = innerWidth; specials.forEach(stop); holdWidths(); reserveHeights(); } requestRender(); }
+  function layout() { if (innerWidth !== lastWidth) { lastWidth = innerWidth; specials.forEach(stop); holdWidths(); lockLines(); } requestRender(); }
   addEventListener('resize', layout);
   // Fetch the display typefaces before they are needed, then measure with the real fonts in place.
   Promise.all(['SigmaMono', 'SigmaBebas', 'SigmaHand', 'SigmaAbril'].map(f => document.fonts.load(`40px ${f}`))).catch(() => {}).then(() => document.fonts.ready).then(() => { lastWidth = 0; layout(); });
