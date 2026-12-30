@@ -91,7 +91,7 @@
   seen(field.querySelector('ol'), () => field.classList.add('grown'), .2);
   const deckBox = page.querySelector('[data-decks]'), deckTabs = [...deckBox.querySelectorAll('.burden-nav button')], decks = [...deckBox.querySelectorAll('.deck')];
   deckTabs.forEach((b, i) => b.addEventListener('click', () => { deckTabs.forEach((x, k) => x.setAttribute('aria-pressed', k === i)); decks.forEach((x, k) => { x.hidden = k !== i; }); decks[i].querySelector('.strip').scrollLeft = 0; }));
-  const pan = page.querySelector('[data-pan]'), panned = pan.firstElementChild;
+  const pans = [...page.querySelectorAll('[data-pan]')], site = page.querySelector('[data-site]');
   page.querySelector('.tally').innerHTML = Array.from({ length: 60 }, (_, i) => i === 37 ? '<i class="in"></i>' : '<i></i>').join('');
   const divides = [...page.querySelectorAll('[data-divide]')];
   let queued = false;
@@ -112,8 +112,9 @@
     if (g.top < h && g.bottom > 0) drawLogo(clamp(-g.top / (g.height - h)) * .9999);
     const d = drive.getBoundingClientRect();
     if (d.top < h && d.bottom > 0) showScene(Math.min(3, Math.floor(clamp(-d.top / (d.height - h)) * 4)));
-    const w = pan.getBoundingClientRect();
-    if (!reduced.matches && w.top < h && w.bottom > 0) panned.style.transform = `translateY(${-(panned.offsetHeight - w.height) * clamp((h * .55 - w.top) / (h * .9))}px)`;
+    // the opening screen holds while the devices arrive, then both pages scroll
+    const w = site.getBoundingClientRect();
+    if (!reduced.matches && w.top < h && w.bottom > 0) { const p = clamp((h * .3 - w.top) / (h * .55)); pans.forEach(x => { x.firstElementChild.style.transform = `translateY(${-(x.firstElementChild.offsetHeight - x.offsetHeight) * p}px)`; }); }
     const f = flip.getBoundingClientRect();
     flip.classList.toggle('done', f.top + f.height / 2 < h * .5);
     const first = chapters[0].getBoundingClientRect().top, end = page.querySelector('.numbers').getBoundingClientRect().top;
@@ -127,11 +128,26 @@
   links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); chapters[i].scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); }));
   page.querySelectorAll('[data-strip]').forEach(box => {
     const strip = box.querySelector('.strip'), [prev, next] = box.querySelectorAll('.arrows button');
-    const step = d => strip.scrollBy({ left: d * (strip.firstElementChild.offsetWidth + 20), behavior: reduced.matches ? 'auto' : 'smooth' });
+    const step = d => strip.scrollBy({ left: d * (strip.firstElementChild.offsetWidth + (parseFloat(getComputedStyle(strip).columnGap) || 0)), behavior: reduced.matches ? 'auto' : 'smooth' });
     const edges = () => { prev.disabled = strip.scrollLeft < 8; next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 8; box.querySelector('.arrows').style.visibility = prev.disabled && next.disabled ? 'hidden' : ''; };
     prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
     strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); } });
     strip.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges); new ResizeObserver(edges).observe(strip); edges();
+  });
+  // carousels: slides swipe through the phone, and it shows the first swipes itself until someone takes over
+  page.querySelectorAll('.feed').forEach((feed, n) => {
+    const strip = feed.querySelector('.strip'), slides = [...strip.children], pips = feed.querySelector('.pips');
+    pips.innerHTML = slides.map(() => '<i></i>').join('');
+    const place = () => {
+      const pitch = slides[1].offsetLeft - slides[0].offsetLeft; if (!pitch) return;
+      const at = strip.scrollLeft / pitch;
+      slides.forEach((s, i) => { s.style.setProperty('--z', 1 - .14 * Math.min(1, Math.abs(i - at))); pips.children[i].className = i === Math.round(at) ? 'on' : ''; });
+    };
+    strip.addEventListener('scroll', place, { passive: true }); new ResizeObserver(place).observe(strip); place();
+    if (n || reduced.matches) return;
+    let timer, left = 2; const stop = () => clearInterval(timer);
+    seen(feed, () => { timer = setInterval(() => { strip.scrollBy({ left: slides[1].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' }); if (!--left) stop(); }, 1900); }, .7);
+    ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(e => deckBox.addEventListener(e, () => { left = 0; stop(); }, { passive: true }));
   });
   const picture = document.querySelector('#picture'), shown = picture.querySelector('img');
   page.querySelectorAll('.zoom').forEach(b => b.addEventListener('click', () => {
