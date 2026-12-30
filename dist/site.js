@@ -196,7 +196,8 @@
       const p = seen.get(o.cue);
       setObject(o, o.on ? p > .2 || o.el.contains(document.activeElement) : p > .6 && myTurn(o.el));
     });
-    reel.classList.toggle('revealed', y > 60 && reelTop < h * .76);
+    // Wait for the photos: opening their gap moves the reel to its final place.
+    reel.classList.toggle('revealed', objects[0].on && y > 60 && reelTop < h * .76);
     const visible = y > 140;
     float.classList.toggle('visible', visible); float.tabIndex = visible ? 0 : -1;
     queued = false;
