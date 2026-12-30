@@ -478,3 +478,38 @@
 .case .who svg{width:36px;height:36px;margin-bottom:4px}.case .who b,.case .who span{font-size:13px}
 .case .who .voice{min-height:350px;padding:16px 16px 20px;gap:16px}
 }
+
+/* the first website on a laptop and a phone; carousels swiping through a phone */
+.case .stage{position:relative;border-radius:26px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,#fbeae2,#f1c9ba)}
+.case .site .stage{padding:72px 9% 64px 5%}
+.case .pan{overflow:hidden;background:#fff}.case .pan img{display:block;width:100%;height:auto;max-width:none;margin:0;will-change:transform}
+.case .lid{padding:1.1% 1.1% 1.5%;border-radius:18px 18px 0 0;background:#17181a;box-shadow:0 0 0 1px #0003,inset 0 0 0 1.5px #45474b}
+.case .lid .pan{aspect-ratio:16/9.7;border-radius:7px 7px 0 0}
+.case .laptop{width:88%}
+.case .laptop>i{display:block;position:relative;height:16px;margin:0 -6.500%;border-radius:3px 3px 16px 16px;background:linear-gradient(#f2f2f3,#c9cacd 60%,#96989c);box-shadow:0 34px 46px -18px #6b2c1c66}
+.case .laptop>i::after{content:"";position:absolute;left:44%;right:44%;top:0;height:6px;border-radius:0 0 8px 8px;background:#b4b6ba}
+.case .handset{position:absolute;right:5%;bottom:40px;width:19.500%;padding:7px;border-radius:32px;background:#17181a;box-shadow:inset 0 0 0 1.5px #45474b,0 26px 50px #6b2c1c59}
+.case .handset .pan{aspect-ratio:9/18.6;border-radius:25px}
+.case .feed{--s:300px;--gap:44px;--top:76px;--foot:64px;padding:44px 0}
+.case .feed .strip{gap:var(--gap);padding:var(--top) calc(50% - var(--s)/2) var(--foot);scroll-padding-inline:0}
+.case .feed .strip figure{width:var(--s);scroll-snap-align:center;transform:scale(var(--z,.86));opacity:var(--o,1)}
+.case .feed .zoom{width:100%;height:auto;aspect-ratio:4/5;border-radius:0;outline:0;box-shadow:0 18px 40px #6b2c1c33}
+.case .feed .zoom img{width:100%;height:100%}
+.case .post{position:absolute;left:50%;top:44px;bottom:44px;width:var(--s);margin-left:calc(var(--s)/-2);display:grid;grid-template-rows:var(--top) 1fr var(--foot);pointer-events:none;border-radius:34px;box-shadow:0 0 0 9px #17181a,0 0 0 10.5px #45474b,0 34px 60px 6px #6b2c1c59;font-size:13px;color:#232323}
+.case .post-top,.case .post-foot{background:#fff;margin:0 -1px}
+.case .post-top{border-radius:34px 34px 0 0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 13px 12px;position:relative}
+.case .post-top::before{content:"";position:absolute;left:50%;top:9px;width:76px;height:20px;margin-left:-38px;border-radius:20px;background:#17181a}
+.case .who-posts{display:flex;align-items:center;gap:8px;font-weight:500}.case .who-posts svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round}.case .who-posts circle:first-child{fill:var(--red);stroke:none}
+.case .post-foot{border-radius:0 0 34px 34px;padding:10px 12px}
+.case .post-acts{display:flex;align-items:center;gap:12px;position:relative}.case .post-acts svg{width:23px;height:23px;fill:none;stroke:#232323;stroke-width:1.6;stroke-linejoin:round}.case .post-acts svg:last-child{margin-left:auto}
+.case .pips{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:4px}.case .pips i{width:6px;height:6px;border-radius:50%;background:#d4d4d4;transition:background .25s}.case .pips .on{background:var(--red)}
+@media(max-width:760px){
+.case .stage{border-radius:20px}
+.case .site .stage{padding:36px 0 32px 7%}
+.case .laptop{width:86%}.case .laptop>i{height:9px;margin:0 -5%}.case .laptop>i::after{height:4px}.case .lid{border-radius:10px 10px 0 0}.case .lid .pan{border-radius:4px 4px 0 0;aspect-ratio:16/12.500}
+.case .handset{width:26%;right:4%;bottom:20px;padding:4px;border-radius:17px}.case .handset .pan{border-radius:13px}
+.case .feed{--s:min(258px,66vw);--gap:30px;padding:32px 0}.case .post{top:32px;bottom:32px}
+.case .pips{left:65.500%;gap:3px}.case .pips i{width:5px;height:5px}
+}
+.case .feed.square{--foot:calc(64px + var(--s)/4)}.case .square .zoom{aspect-ratio:1}
+.case .square .post-foot::after{content:"";display:block;height:28px;margin-top:20px;background:linear-gradient(#ececec 9px,transparent 9px 19px,#ececec 19px) 0 0/78% 100% no-repeat}
