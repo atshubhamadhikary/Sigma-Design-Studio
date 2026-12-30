@@ -289,3 +289,38 @@
 @media(max-width:760px){.case .duo .cards{--w:min(38vw,24svh)}.case .duo .card span{padding:40px 12px 12px;white-space:nowrap}}
 @media(max-width:760px) and (max-height:720px){.case .duo .cards{--w:min(34vw,19svh)}.case .duo .card span{gap:6px;padding:32px 8px 9px;letter-spacing:-.02em}}
 .case .duo .card{border-radius:calc(var(--w)*.092)}
+
+/* ---------- brand section: problem, answer, our part ---------- */
+.case .answers{border-collapse:collapse;margin-top:72px;table-layout:fixed}
+.case .answers th,.case .answers td{text-align:left;font-weight:500;vertical-align:baseline;padding:32px 40px 32px 0}
+.case .answers thead th{font-size:14px;color:var(--quiet);padding-block:0 16px}
+.case .answers tr{border-bottom:1px solid var(--line)}
+.case .answers tbody th{width:34%;font-size:clamp(30px,3.6vw,48px);line-height:1.1;letter-spacing:-.04em;transition:color .5s}
+.case .answers td{font-size:20px;line-height:1.45;letter-spacing:-.015em;color:#a5a5a5;transition:color .5s}
+.case .answers td:last-child{padding-right:0;transition-delay:.12s}
+.case .answers .met th{color:#949494}
+.case .answers .met td{color:var(--ink)}
+.case .answers .met td:last-child{color:var(--red)}.case .answers .met td.none{color:var(--quiet)}
+.case .answers-more{margin-top:12px}.case .answers-more.col{max-width:1152px;width:calc(100% - 64px)}
+/* detail for anyone who wants it */
+.case .more{border:0;margin-top:28px}
+.case .more summary{display:inline-flex;min-height:44px;padding:0 8px 0 18px;gap:12px;border-radius:60px;background:#f4f4f4;font-size:15px;letter-spacing:-.005em;transition:background .2s}
+.case .more summary:hover{background:#eaeaea}
+.case .more summary span,.case .more summary:hover span{background:#fff}
+.case .more>div{max-width:680px;padding-top:24px}
+.case .more[open]>div{animation:more .45s cubic-bezier(.2,.8,.2,1)}
+.case .more>div p{font-size:18px}.case .more>div p+p{margin-top:16px}.case .more b{font-weight:600;color:var(--ink)}
+@keyframes more{from{opacity:0;transform:translateY(-8px)}}
+.case [data-chapter=brand] .beat{padding-top:144px}
+@media(max-width:760px){
+.case [data-chapter=brand] .beat{padding-top:104px}
+.case .answers{display:block;margin-top:48px}.case .answers thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.case .answers tbody{display:block;border-top:1px solid var(--line)}
+.case .answers tr{display:grid;gap:14px;padding:26px 0 28px}
+.case .answers tbody th,.case .answers td{display:block;width:auto;padding:0}
+.case .answers td{font-size:17px;display:grid;grid-template-columns:92px 1fr;gap:12px}
+.case .answers td::before{content:attr(data-label);font-size:13px;line-height:1.9;letter-spacing:0;color:var(--quiet)}
+.case .answers-more.col{width:calc(100% - 32px)}
+.case .more>div p{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.case .answers *{transition:none}.case .more[open]>div{animation:none}}

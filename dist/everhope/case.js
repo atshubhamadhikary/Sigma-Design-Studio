@@ -62,6 +62,8 @@
   const dock = document.querySelector('.dock');
   const links = [...dock.querySelectorAll('a')];
   const chapters = links.map(a => page.querySelector('[data-chapter="' + a.dataset.to + '"]'));
+  // each worry steps back as its answer comes forward
+  const answers = [...page.querySelectorAll('[data-answers] tbody tr')];
   let queued = false;
   function render() {
     queued = false;
@@ -75,6 +77,7 @@
         w.style.color = `rgb(${grey},${grey},${grey})`;
       });
     }
+    answers.forEach(r => r.classList.toggle('met', reduced.matches || r.getBoundingClientRect().top < h * .66));
     const g = geo.getBoundingClientRect();
     if (g.top < h && g.bottom > 0) drawLogo(clamp(-g.top / (g.height - h)) * .9999);
     const d = drive.getBoundingClientRect();
