@@ -1,6 +1,6 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const root = document.querySelector('#sigma-site');
+  const root = document.querySelector('#adh-site');
   root.querySelectorAll('[data-text]').forEach(el => {
     const content = el.textContent;
     el.textContent = '';
@@ -12,7 +12,7 @@
   const words = [...root.querySelectorAll('.word')];
   const specials = [...root.querySelectorAll('[data-special]')];
   const reel = root.querySelector('.reel-wrap');
-  const float = document.querySelector('#sigma-floating');
+  const float = document.querySelector('#adh-floating');
   const page = root.querySelector('.page');
   let queued = false;
   const clamp = n => Math.max(0, Math.min(1, n));
@@ -31,7 +31,7 @@
       [[-10, .5], [12, .75], [2, 1.05]].map(([x, d]) => `<svg class="floater" viewBox="0 0 24 24" style="--dx:${x}px;--d:${d}s">${heart}</svg>`).join('') + '</span>',
     digital: t => `${letters(t)}<span class="select"><i></i><i></i><i></i><i></i><b></b><svg class="cursor-art" viewBox="0 0 32 40"><path d="M3 2 28 25l-12 1-6 10z" fill="#ff7456" stroke="#a63620" stroke-width="1.2"/></svg></span>`
   };
-  const faces = ['SigmaMono', 'SigmaBebas', 'Georgia, serif', 'SigmaHand', 'Inter', 'SigmaAbril'];
+  const faces = ['ADHMono', 'ADHBebas', 'Georgia, serif', 'ADHHand', 'Inter', 'ADHAbril'];
   const acts = {
     strategy(el, later) {
       const ls = [...el.querySelectorAll('.l')];
@@ -236,7 +236,7 @@
   function layout() { if (innerWidth !== lastWidth) { lastWidth = innerWidth; specials.forEach(stop); holdWidths(); lockLines(); } requestRender(); }
   addEventListener('resize', layout);
   // Fetch the display typefaces before they are needed, then measure with the real fonts in place.
-  Promise.all(['SigmaMono', 'SigmaBebas', 'SigmaHand', 'SigmaAbril'].map(f => document.fonts.load(`40px ${f}`))).catch(() => {}).then(() => document.fonts.ready).then(() => { lastWidth = 0; layout(); });
+  Promise.all(['ADHMono', 'ADHBebas', 'ADHHand', 'ADHAbril'].map(f => document.fonts.load(`40px ${f}`))).catch(() => {}).then(() => document.fonts.ready).then(() => { lastWidth = 0; layout(); });
   const observer = new ResizeObserver(requestRender); observer.observe(page);
   const clientStack = root.querySelector('.client-stack');
   const clientCards = [...clientStack.querySelectorAll('.client-card')];

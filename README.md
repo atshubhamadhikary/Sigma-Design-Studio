@@ -1,5 +1,4 @@
-# Sigma-Design-Studio
-S&amp;G Design Studio
+# ADH, Adhikary Design House
 
 Static portfolio website, version 4 from https://sigma-studio.atshubham.chatgpt.site (source commit 94484d0e88bfd85212ac9f78b87719c2e69b2e01).
 
