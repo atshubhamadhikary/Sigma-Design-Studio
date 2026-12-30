@@ -40,9 +40,10 @@
   function play(el) {
     if (el.contains(video)) {
       // If the film can't play, as in an iPhone's Low Power Mode, its finished frame stays up as a still.
-      if (video.readyState) video.currentTime = 0;
       const show = () => el.classList.remove('wait');
-      if (reduced.matches) show(); else video.play().then(show, () => { video.load(); show(); });
+      if (reduced.matches) { show(); return; }
+      if (video.currentTime) video.currentTime = 0;
+      video.play().then(show, () => { video.load(); show(); });
       return;
     }
     el.classList.remove('wait', 'play');
