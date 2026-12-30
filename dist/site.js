@@ -11,20 +11,164 @@
   });
   const words = [...root.querySelectorAll('.word')];
   const specials = [...root.querySelectorAll('[data-special]')];
-  const faces = [...root.querySelectorAll('.person')];
-  const teamWord = root.querySelector('.team-end .word');
-  const crew = root.querySelector('.crew');
-  const crewMates = [...crew.querySelectorAll('.mate:not(.mate-photo)')];
-  const crewPhotos = [...crew.querySelectorAll('.mate-photo')];
   const reel = root.querySelector('.reel-wrap');
-  const spark = root.querySelector('.spark');
   const float = document.querySelector('#sigma-floating');
   const page = root.querySelector('.page');
   let queued = false;
   const clamp = n => Math.max(0, Math.min(1, n));
-  const ease = n => 1 - (1 - n) ** 3;
-  // With reduced motion, things switch state once instead of moving with the scroll.
-  const scrub = n => reduced.matches ? (n >= .5 ? 1 : 0) : clamp(n);
+
+  /* ---------- Service words: each one acts out its craft ----------
+     Timed, not tied to scroll. start() plays it, stop() returns it to plain text. */
+  const letters = text => [...text].map((ch, i) => `<span class="l" style="--i:${i}">${ch}</span>`).join('');
+  const heart = '<path d="M12 21C5 15.500 2 12 2 8a5.500 5.500 0 0 1 10-3 5.500 5.500 0 0 1 10 3c0 4-3 7.500-10 13z"/>';
+  const build = {
+    strategy: t => letters(t),
+    identity: t => `<span class="face">${t}</span>`,
+    storytelling: t => `<span class="story-plain">${t}</span><span class="story-hand">${t}</span>` +
+      Array.from({length:16}, (_, i) => `<span class="crumb" style="--x:${96 - i * 6}%;--y:${46 + i * 37 % 26}%;--d:${(.3 + i * .045).toFixed(2)}s;--dx:${i * 13 % 22 - 6}px"></span>`).join(''),
+    campaigns: t => `${t}<span class="poster">${t}</span>`,
+    social: t => `${t}<span class="like"><svg viewBox="0 0 24 24">${heart}</svg><span class="like-count">128</span>` +
+      [[-10, .5], [12, .75], [2, 1.05]].map(([x, d]) => `<svg class="floater" viewBox="0 0 24 24" style="--dx:${x}px;--d:${d}s">${heart}</svg>`).join('') + '</span>',
+    digital: t => `${letters(t)}<span class="select"><i></i><i></i><i></i><i></i><b></b><svg class="cursor-art" viewBox="0 0 32 40"><path d="M3 2 28 25l-12 1-6 10z" fill="#ff7456" stroke="#a63620" stroke-width="1.2"/></svg></span>`
+  };
+  const faces = ['SigmaMono', 'SigmaBebas', 'Georgia, serif', 'SigmaHand', 'Inter', 'SigmaAbril'];
+  const acts = {
+    strategy(el, later) {
+      const ls = [...el.querySelectorAll('.l')];
+      // Lay the letters out again in a shuffled order, using their real widths so none overlap.
+      const home = ls.map(l => l.offsetLeft);
+      const away = [];
+      let cursor = 0;
+      [4, 6, 1, 7, 2, 0, 5, 3, 8].forEach(i => { away[i] = cursor; cursor += ls[i].offsetWidth; });
+      ls.forEach((l, i) => {
+        const far = `${away[i] - home[i]}px`;
+        const lift = i % 2 ? '-.2em' : '.16em';
+        l.animate([
+          {transform:'none', easing:'cubic-bezier(.4,0,.2,1)'},
+          {transform:`translate(${far},${lift}) rotate(${i % 2 ? -12 : 10}deg)`, offset:.26},
+          {transform:`translate(${far},${lift}) rotate(${i % 2 ? -9 : 7}deg)`, offset:.44, easing:'cubic-bezier(.35,0,.15,1)'},
+          {transform:'none'}
+        ], {duration:1150 + i * 55});
+      });
+      later(1550, () => el.classList.add('done'));
+    },
+    identity(el, later) {
+      [0, 1, 2, 3, 4, 0, 1, 5].forEach((f, i, all) => later(120 + i * 125, () => {
+        setFace(el, f);
+        if (i === all.length - 1) {
+          el.classList.add('done');
+          el.querySelector('.face').animate([{transform:'scale(1.13)'}, {transform:'none'}], {duration:380, easing:'cubic-bezier(.3,1.6,.5,1)'});
+        }
+      }));
+    },
+    storytelling() {}, campaigns() {},
+    social(el, later) {
+      const count = el.querySelector('.like-count');
+      count.textContent = 1;
+      for (let i = 1; i <= 24; i++) later(420 + i * 55, () => { count.textContent = Math.round(1 + 127 * (i / 24) ** 2); });
+    },
+    digital(el, later) {
+      const tag = el.querySelector('.select b');
+      const box = el.querySelector('.select');
+      const measure = () => { tag.textContent = `${Math.round(box.offsetWidth)} × ${Math.round(box.offsetHeight)}`; };
+      later(380, () => { el.classList.add('picked'); measure(); });
+      later(620, () => el.classList.add('dragging', 'stretched'));
+      later(1250, () => el.classList.remove('stretched'));
+      for (let t = 640; t < 1760; t += 45) later(t, measure);
+      later(1900, () => { el.classList.remove('dragging'); el.classList.add('done'); });
+    }
+  };
+  function setFace(el, index) {
+    const face = el.querySelector('.face');
+    face.style.fontFamily = index === null ? '' : faces[index];
+    face.style.fontSize = '';
+    if (index === null) return;
+    // Every typeface is scaled to the same width, so the words around it never move.
+    face.style.fontSize = `${(parseFloat(el.dataset.width) / face.offsetWidth).toFixed(3)}em`;
+  }
+  specials.forEach(el => {
+    const text = el.textContent;
+    const kind = el.dataset.special;
+    el.innerHTML = `<span class="sr">${text}</span><span class="fx" aria-hidden="true">${build[kind](text)}</span>`;
+    el.style.setProperty('--n', text.length - 1);
+    el.timers = [];
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && el.classList.contains('active') && !el.busy) { stop(el); void el.offsetWidth; start(el); } });
+  });
+  function holdWidths() {
+    specials.forEach(el => {
+      const kind = el.dataset.special;
+      const fx = el.querySelector('.fx');
+      if (kind === 'identity' && !el.classList.contains('active')) el.dataset.width = fx.offsetWidth;
+      if (kind === 'strategy') {
+        fx.style.width = ''; fx.style.fontWeight = 700;
+        fx.style.width = `${fx.offsetWidth / parseFloat(getComputedStyle(el).fontSize)}em`;
+        fx.style.fontWeight = '';
+      }
+      if (kind === 'storytelling') {
+        const hand = el.querySelector('.story-hand');
+        hand.style.fontSize = '';
+        hand.style.fontSize = `${(el.querySelector('.story-plain').offsetWidth / hand.offsetWidth).toFixed(3)}em`;
+      }
+    });
+  }
+  const finish = {identity: el => setFace(el, 5), digital: el => el.classList.add('picked')};
+  const length = {strategy:1650, identity:1500, storytelling:2150, campaigns:950, social:1850, digital:2050};
+  function start(el) {
+    const kind = el.dataset.special;
+    el.classList.add('active');
+    if (reduced.matches) { finish[kind]?.(el); el.classList.add('done'); return; }
+    el.busy = true;
+    const later = (ms, fn) => el.timers.push(setTimeout(fn, ms));
+    acts[kind](el, later);
+    later(length[kind], () => { el.busy = false; });
+  }
+  function stop(el) {
+    el.timers.forEach(clearTimeout); el.timers = []; el.busy = false;
+    el.querySelectorAll('.l,.face').forEach(l => l.getAnimations().forEach(a => { if (!(a instanceof CSSTransition)) a.cancel(); }));
+    el.classList.remove('active', 'done', 'picked', 'dragging', 'stretched');
+    if (el.dataset.special === 'identity') setFace(el, null);
+  }
+
+  /* ---------- Inline objects: the text makes room, then they pop in ---------- */
+  const objects = [...root.querySelectorAll('[data-obj]')].map(el => {
+    const before = words.filter(w => w.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return {el, cue: before[before.length - 1], on:false, timer:0};
+  });
+  // A fast scroll can reach several cues at once. Space the starts out so each one gets its beat.
+  let lastStart = 0;
+  function myTurn(el) {
+    if (el.getBoundingClientRect().bottom < 0) return true;
+    const now = performance.now();
+    if (now - lastStart < 170 && !reduced.matches) { setTimeout(requestRender, 175 - (now - lastStart)); return false; }
+    lastStart = now;
+    return true;
+  }
+  function setObject(o, on) {
+    if (on === o.on) return;
+    o.on = on;
+    clearTimeout(o.timer);
+    o.el.classList.toggle('on', on);
+    o.el.classList.remove('settled');
+    o.el.querySelectorAll('a').forEach(a => { a.tabIndex = on ? 0 : -1; });
+    if (on) o.timer = setTimeout(() => o.el.classList.add('settled'), 700);
+  }
+  objects.forEach(o => o.el.querySelectorAll('a').forEach(a => { a.tabIndex = -1; }));
+  // Opening a gap can add a line. Reserve the taller height so nothing below it jumps.
+  function reserveHeights() {
+    const stories = [...new Set([...objects.map(o => o.el), ...specials].map(el => el.closest('.story')))];
+    const widened = specials.filter(el => el.matches('.social,.campaigns') && !el.classList.contains('active'));
+    root.classList.add('measuring');
+    widened.forEach(el => el.classList.add('active'));
+    stories.forEach(p => { p.style.minHeight = ''; });
+    objects.forEach(o => o.el.classList.add('on'));
+    const open = stories.map(p => p.offsetHeight);
+    objects.forEach(o => o.el.classList.toggle('on', o.on));
+    stories.forEach((p, i) => { p.style.minHeight = `${open[i]}px`; });
+    widened.forEach(el => el.classList.remove('active'));
+    void root.offsetWidth;
+    root.classList.remove('measuring');
+  }
+
   function render() {
     const y = Math.max(0, window.scrollY);
     const h = innerHeight;
@@ -34,39 +178,36 @@
     const restLine = h * .58;
     const firstLine = Math.min(restLine, words[0].getBoundingClientRect().top + window.scrollY);
     const readLine = firstLine + (restLine - firstLine) * clamp(y / Math.max(260, restLine - firstLine));
-    const progressAt = (top, left) => (readLine - top - clamp((left - column.left) / column.width) * 72) / 105;
-    words.forEach(w => {
-      const r = w.getBoundingClientRect();
-      const progress = clamp(progressAt(r.top, r.left));
+    const progressAt = r => clamp((readLine - r.top - clamp((r.left - column.left) / column.width) * 72) / 105);
+    const seen = new Map(words.map(w => [w, progressAt(w.getBoundingClientRect())]));
+    const specialsSeen = specials.map(el => progressAt(el.getBoundingClientRect()));
+    const reelTop = reel.getBoundingClientRect().top;
+    seen.forEach((progress, w) => {
       const grey = Math.round(200 - 165 * progress);
       w.style.color = `rgb(${grey},${grey},${grey})`;
-      w.classList.toggle('read', progress > .92);
     });
-    specials.forEach(el => {
-      const r = el.getBoundingClientRect();
-      el.classList.toggle('active', y > 5 && r.top < readLine - 20);
+    // Different on and off points, so nothing flickers when the scroll rests near the line.
+    specials.forEach((el, i) => {
+      const active = el.classList.contains('active');
+      if (!active && specialsSeen[i] > .6 && myTurn(el)) start(el);
+      if (active && specialsSeen[i] < .2) stop(el);
     });
-    const teamTop = teamWord.getBoundingClientRect().top;
-    faces.forEach(face => face.style.setProperty('--p', scrub(progressAt(teamTop, face.getBoundingClientRect().left)).toFixed(3)));
-    // One scroll-driven sequence: the client's team lights up, notices us, we roll in, everyone smiles.
-    const t = (readLine - crew.getBoundingClientRect().top + 10) / 260;
-    crewMates.forEach((mate, i) => mate.style.setProperty('--on', scrub((t - i * .07) / .2).toFixed(3)));
-    crewPhotos.forEach((photo, i) => photo.style.setProperty('--in', ease(scrub((t - .3 - i * .16) / .45)).toFixed(3)));
-    crew.style.setProperty('--look', (scrub((t - .22) / .15) - scrub((t - .85) / .12)).toFixed(3));
-    crew.style.setProperty('--smile', scrub((t - .6) / .3).toFixed(3));
-    // Measured on the wrapper, which never scales. The y factor keeps it quiet until the first scroll.
-    const reelIn = scrub(Math.min((h * .82 - reel.getBoundingClientRect().top) / (h * .22), y / 180));
-    reel.style.setProperty('--p', reelIn.toFixed(3));
-    reel.classList.toggle('revealed', reelIn > .98);
-    spark.classList.toggle('revealed', y > 60 && spark.getBoundingClientRect().top < readLine + 20);
+    objects.forEach(o => {
+      const p = seen.get(o.cue);
+      setObject(o, o.on ? p > .2 || o.el.contains(document.activeElement) : p > .6 && myTurn(o.el));
+    });
+    reel.classList.toggle('revealed', y > 60 && reelTop < h * .76);
     const visible = y > 140;
     float.classList.toggle('visible', visible); float.tabIndex = visible ? 0 : -1;
     queued = false;
   }
   function requestRender() { if (!queued) { queued = true; requestAnimationFrame(render); } }
   addEventListener('scroll', requestRender, { passive:true });
-  addEventListener('resize', requestRender);
-  document.fonts.ready.then(requestRender);
+  let lastWidth = 0;
+  function layout() { if (innerWidth !== lastWidth) { lastWidth = innerWidth; specials.forEach(stop); holdWidths(); reserveHeights(); } requestRender(); }
+  addEventListener('resize', layout);
+  // Fetch the display typefaces before they are needed, then measure with the real fonts in place.
+  Promise.all(['SigmaMono', 'SigmaBebas', 'SigmaHand', 'SigmaAbril'].map(f => document.fonts.load(`40px ${f}`))).catch(() => {}).then(() => document.fonts.ready).then(() => { lastWidth = 0; layout(); });
   const observer = new ResizeObserver(requestRender); observer.observe(page);
   const clientStack = root.querySelector('.client-stack');
   const clientCards = [...clientStack.querySelectorAll('.client-card')];
@@ -75,7 +216,6 @@
   let labelTimeout;
   clientStack.addEventListener('click', () => {
     const outgoing = clientCards[currentClient];
-    const departure = getComputedStyle(outgoing).transform;
     clientCards.forEach(card => card.getAnimations().forEach(animation => animation.cancel()));
     currentClient = (currentClient + 1) % clientCards.length;
     clientCards.forEach((card, index) => {
@@ -88,11 +228,13 @@
     clearTimeout(labelTimeout);
     labelTimeout = setTimeout(() => clientStack.classList.remove('interacted'), 1400);
     if (!reduced.matches) {
+      // The front card drops away, the next one falls into its place.
       outgoing.animate([
-        {transform:departure, opacity:1, zIndex:4},
-        {transform:'translateY(-38px) rotate(-18deg) scale(.9)', opacity:0, zIndex:4, offset:.45},
-        {transform:'translateY(-16px) rotate(4deg) scale(.86)', opacity:1, zIndex:1}
-      ], {duration:440, easing:'cubic-bezier(.22,.75,.36,1)'});
+        {transform:'translateY(2px) rotate(8deg) scale(1.04)', opacity:1, zIndex:4},
+        {transform:'translateY(16px) rotate(8deg) scale(1)', opacity:0, zIndex:4, offset:.4},
+        {transform:'translateY(4px) rotate(9deg) scale(.9)', opacity:0, zIndex:1, offset:.41},
+        {transform:'translateY(-1px) rotate(9deg) scale(.96)', opacity:1, zIndex:1}
+      ], {duration:420, easing:'ease-out'});
     }
   });
   if (new URL(location.href).searchParams.get('work') === 'open') location.replace(new URL('work/',location.href));
@@ -103,5 +245,5 @@
   root.querySelectorAll('video').forEach(v => mediaObserver.observe(v));
   function pauseForPreference() { document.querySelectorAll('video').forEach(v => { if (reduced.matches || document.hidden) v.pause(); }); }
   reduced.addEventListener('change', pauseForPreference); document.addEventListener('visibilitychange', pauseForPreference);
-  render();
+  layout();
 })();
