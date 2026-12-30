@@ -444,3 +444,37 @@
 .case [data-chapter=digital] .film{aspect-ratio:16/9}
 @media(max-width:760px){.case .clips:not(.three) .shot i{left:8px;bottom:8px;width:24px;height:24px}.case .clips:not(.three) .shot i::after{left:9px;top:7px;border-width:5px;border-left-width:8px}}
 .case .divide{overflow-x:clip}
+/* tighter: what Everhope is, the raise, and the person it would be */
+.case .what{padding-top:128px}
+.case .feats{gap:0 40px;margin-top:40px}
+.case .feats li{display:grid;grid-template-columns:40px 1fr;column-gap:16px;align-content:center;min-height:92px;padding:16px 0;border-radius:0;background:none;border-top:1px solid var(--line)}
+.case .feats svg{width:40px;height:40px;margin:0;grid-row:span 2;align-self:center}
+.case .feats b{font-size:19px;letter-spacing:-.02em}.case .feats span{font-size:15px;margin-top:3px}
+.case .raise{min-height:0;margin-top:16px;padding:28px 40px;align-items:center;border-radius:22px}
+.case .raise>div{display:grid;grid-template-columns:auto 1fr;column-gap:40px;align-items:center;padding-right:130px}
+.case .raise .sum{font-size:88px;line-height:1;grid-row:span 2}
+.case .raise .sum+p{font-size:20px;margin:0;align-self:end;max-width:none}.case .raise small{margin-top:4px;align-self:start}
+.case .raise .mark-d{height:124px;width:auto;top:50%;right:40px;bottom:auto;transform:translateY(-50%)}
+.case .who{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.case .who .sub{grid-column:1/-1;margin-bottom:12px}
+.case .who ul{grid-template-columns:1fr;gap:8px;margin:0}
+.case .who li{grid-template-columns:52px 1fr auto;justify-items:start;align-items:center;gap:16px;min-height:0;padding:16px 24px;border-radius:20px;text-align:left}
+.case .who svg{width:52px;height:52px;margin:0}.case .who .ln{stroke-width:1.6}
+.case .who b{font-size:20px}.case .who span{font-size:16px}
+.case .who .voice{margin:0;min-height:352px;padding:32px;gap:20px;border-radius:20px}
+.case .who .yes{font-size:clamp(26px,2.7vw,36px)}
+@media(max-width:760px){
+.case .what{padding-top:96px}
+.case .feats{gap:0 16px;margin-top:28px}
+.case .feats li{grid-template-columns:28px 1fr;column-gap:10px;min-height:0;padding:14px 0;align-content:start}
+.case .feats svg{width:28px;height:28px;grid-row:auto;align-self:start}.case .feats b{font-size:16px;align-self:center}
+.case .feats span{grid-column:1/-1;font-size:13px;margin-top:6px}
+.case .raise{padding:20px;margin-top:12px}.case .raise>div{display:block;padding-right:76px}
+.case .raise .sum{font-size:64px}.case .raise .sum+p{font-size:16px;margin-top:8px}.case .raise small{font-size:13px;margin-top:8px}
+.case .raise .mark-d{height:96px;right:16px;top:20px;transform:none}
+.case .who{grid-template-columns:minmax(0,1fr);gap:8px}.case .who .sub{margin-bottom:8px}
+.case .who ul{grid-template-columns:repeat(3,1fr)}
+.case .who li{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:14px 4px;border-radius:16px;text-align:center}
+.case .who svg{width:36px;height:36px;margin-bottom:4px}.case .who b,.case .who span{font-size:13px}
+.case .who .voice{min-height:350px;padding:16px 16px 20px;gap:16px}
+}
