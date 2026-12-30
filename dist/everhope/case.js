@@ -85,6 +85,7 @@
   const peaks = page.querySelector('[data-draw]'); [...peaks.children].forEach((li, k) => li.style.setProperty('--k', k));
   seen(peaks, () => peaks.classList.add('drawn'), .15);
   page.querySelector('.tally').innerHTML = Array.from({ length: 60 }, (_, i) => i === 37 ? '<i class="in"></i>' : '<i></i>').join('');
+  const divides = [...page.querySelectorAll('[data-divide]')];
   let queued = false;
   function render() {
     queued = false;
@@ -98,6 +99,7 @@
         w.style.color = `rgb(${grey},${grey},${grey})`;
       });
     }
+    divides.forEach(d => d.style.setProperty('--p', reduced.matches ? 1 : clamp((h * .95 - d.getBoundingClientRect().top) / (h * .6)).toFixed(4)));
     const g = geo.getBoundingClientRect();
     if (g.top < h && g.bottom > 0) drawLogo(clamp(-g.top / (g.height - h)) * .9999);
     const d = drive.getBoundingClientRect();
