@@ -290,37 +290,102 @@
 @media(max-width:760px) and (max-height:720px){.case .duo .cards{--w:min(34vw,19svh)}.case .duo .card span{gap:6px;padding:32px 8px 9px;letter-spacing:-.02em}}
 .case .duo .card{border-radius:calc(var(--w)*.092)}
 
-/* ---------- brand section: problem, answer, our part ---------- */
-.case .answers{border-collapse:collapse;margin-top:72px;table-layout:fixed}
-.case .answers th,.case .answers td{text-align:left;font-weight:500;vertical-align:baseline;padding:32px 40px 32px 0}
-.case .answers thead th{font-size:14px;color:var(--quiet);padding-block:0 16px}
-.case .answers tr{border-bottom:1px solid var(--line)}
-.case .answers tbody th{width:34%;font-size:clamp(30px,3.6vw,48px);line-height:1.1;letter-spacing:-.04em;transition:color .5s}
-.case .answers td{font-size:20px;line-height:1.45;letter-spacing:-.015em;color:#a5a5a5;transition:color .5s}
-.case .answers td:last-child{padding-right:0;transition-delay:.12s}
-.case .answers .met th{color:#949494}
-.case .answers .met td{color:var(--ink)}
-.case .answers .met td:last-child{color:var(--red)}.case .answers .met td.none{color:var(--quiet)}
-.case .answers-more{margin-top:12px}.case .answers-more.col{max-width:1152px;width:calc(100% - 64px)}
-/* detail for anyone who wants it */
-.case .more{border:0;margin-top:28px}
-.case .more summary{display:inline-flex;min-height:44px;padding:0 8px 0 18px;gap:12px;border-radius:60px;background:#f4f4f4;font-size:15px;letter-spacing:-.005em;transition:background .2s}
-.case .more summary:hover{background:#eaeaea}
-.case .more summary span,.case .more summary:hover span{background:#fff}
-.case .more>div{max-width:680px;padding-top:24px}
-.case .more[open]>div{animation:more .45s cubic-bezier(.2,.8,.2,1)}
-.case .more>div p{font-size:18px}.case .more>div p+p{margin-top:16px}.case .more b{font-weight:600;color:var(--ink)}
-@keyframes more{from{opacity:0;transform:translateY(-8px)}}
+/* ---------- opening: the burden, what Everhope is, the raise ---------- */
+.case ul{list-style:none;margin:0;padding:0}
+.case .ln{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.case .burden{padding-top:128px}.case .what{padding-top:160px}
+.case .burden h2,.case .what h2{max-width:17em}
+.case .burden-panel{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;margin-top:56px;border-radius:26px;background:#f8f5f5;overflow:hidden;min-height:640px}
+.case .clock{width:100%;height:640px;display:block}
+.case .clock path{fill:none;stroke:#d9cdcf;stroke-width:1.5;stroke-linecap:round;transition:stroke .5s calc(var(--k)*7ms)}
+.case .clock .stem{stroke:#d9cdcf;stroke-width:3}
+.case .clock .hit{stroke:var(--red);stroke-width:2}
+.case .clock .head{transform-origin:320px 300px;animation:sway 9s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.500deg)}to{transform:rotate(2.500deg)}}
+.case .burden-say{padding:48px 56px 48px 24px}
+.case .burden .big{font-size:clamp(84px,11vw,160px);line-height:.95;letter-spacing:-.065em;color:var(--red);white-space:nowrap}
+.case .burden .line{font-size:clamp(22px,2.2vw,28px);line-height:1.35;letter-spacing:-.025em;margin-top:22px;min-height:4.100em;max-width:15em;text-wrap:balance}
+.case .burden .turn{animation:turn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes turn{from{opacity:0;transform:translateY(12px)}}
+.case .burden-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.case .burden-nav button{border:0;border-radius:60px;min-height:44px;padding:0 18px;background:#fff;font-size:15px;color:#5d5d5d;transition:background .25s,color .25s}
+.case .burden-nav button:hover{color:#232323}.case .burden-nav button[aria-pressed=true]{background:#232323;color:#fff}
+.case .cap a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#cfcfcf}
+.case .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:56px}
+.case .feats li{display:flex;flex-direction:column;min-height:236px;padding:28px;border-radius:20px;background:#f6f6f6}
+.case .feats svg{width:52px;height:52px;color:var(--red);margin-bottom:auto}
+.case .feats b{font-weight:500;font-size:24px;letter-spacing:-.03em;line-height:1.2}
+.case .feats span{font-size:16px;line-height:1.45;color:var(--soft);margin-top:8px}
+.case .raise{position:relative;margin-top:12px;border-radius:26px;background:var(--red);color:#fff;overflow:hidden;min-height:420px;padding:48px;display:flex;align-items:flex-end}
+.case .raise .sum{font-size:clamp(104px,17vw,240px);line-height:.82;letter-spacing:-.075em;margin-left:-.04em}
+.case .raise .sum+p{font-size:clamp(20px,2.200vw,28px);line-height:1.35;letter-spacing:-.025em;max-width:19em;margin-top:36px}
+.case .raise small{display:block;font-size:15px;line-height:1.5;margin-top:16px}
+.case .mark-d{position:absolute;right:48px;top:36px;height:calc(100% - 36px);width:auto;fill:#fff;overflow:visible}
+.case .mark-d .fly{animation:fly 7s ease-in-out infinite alternate}
+.case .mark-d .fly:nth-of-type(odd){animation-duration:9s;animation-delay:-3s}
+@keyframes fly{from{transform:none}to{transform:translate(20px,-16px)}}
+/* ---------- brand section in pictures ---------- */
 .case [data-chapter=brand] .beat{padding-top:144px}
+.case .who{margin-top:16px}
+.case .who ul{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.case .who li{display:grid;justify-items:center;align-content:center;gap:6px;min-height:380px;padding:28px 16px;border-radius:26px;background:#f6f6f6;color:#8a8a8a;text-align:center}
+.case .who svg{height:132px;width:132px;margin-bottom:24px}.case .who svg:not(.ln),.case .signset svg{fill:currentColor}
+.case .who b{font-weight:500;font-size:24px;letter-spacing:-.03em;color:#6b6b6b}.case .who span{font-size:18px;color:#6b6b6b}
+.case .who .ln{stroke-width:1.1}
+.case .who .yes-tile{background:var(--red);color:#fff}.case .who .yes-tile :is(b,span){color:#fff}
+.case .who+.voice{margin-top:12px}
+.case .voice .no,.case .voice .yes{width:fit-content;max-width:760px;border-radius:24px;padding:18px 24px}
+.case .voice .no{background:#ebebeb;border-bottom-left-radius:6px;color:#6b6b6b}
+.case .voice .yes{background:var(--red);color:#fff;border-bottom-right-radius:6px;margin-left:auto;font-size:clamp(24px,2.800vw,34px);padding:26px 32px}
+.case .voice #v-panel{max-width:none}
+.case .name .split{display:grid;grid-template-columns:1fr 1fr;border-radius:26px;overflow:hidden;font-family:"Libre Franklin",sans-serif;margin-top:20px}
+.case .name .split p{padding:56px 40px 36px;background:#f8f5f5;text-align:right;color:var(--red)}
+.case .name .split p+p{text-align:left;background:var(--red);color:#fff}
+.case .name .split b{display:block;font-weight:500;font-size:clamp(76px,14vw,196px);line-height:1;letter-spacing:-.055em}
+.case .name .split span{display:block;font-family:Inter,Arial,sans-serif;font-size:17px;line-height:1.4;margin-top:28px}
+.case .name .split p:first-child span{color:var(--soft)}
+.case .tally{display:flex;justify-content:space-between;margin-top:28px;height:28px}
+.case .tally i{width:2px;background:#dcdcdc;border-radius:2px}.case .tally .in{background:var(--red);width:4px}
+.case .peaks{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+.case .peaks li{border-radius:20px;background:#f6f6f6;padding:28px 20px 20px;font-family:"Libre Franklin",sans-serif;font-size:18px;letter-spacing:-.01em;transition:background .3s,color .3s}
+.case .peaks svg{display:block;width:100%;margin-bottom:28px;overflow:visible}
+.case .peaks path{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s cubic-bezier(.3,.6,.2,1) calc(var(--k,0)*70ms),stroke .3s}
+.case .peaks.drawn path{stroke-dashoffset:0}
+.case .peaks li:hover{background:var(--green);color:#fff}.case .peaks li:hover path{stroke:#fff}
+.case .signset{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+.case .signset li{display:grid;justify-items:center;gap:20px;padding:36px 12px 24px;border-radius:20px;background:#f6f6f6;font-size:15px;color:#232323;transition:background .3s,color .3s}
+.case .signset svg{width:84px;height:84px;color:#595959;transition:color .3s}
+.case .signset li:hover{background:var(--red);color:#fff}.case .signset li:hover svg{color:#fff}
 @media(max-width:760px){
+.case .burden{padding-top:80px}.case .what{padding-top:112px}.case .burden h2,.case .what h2{margin-inline:8px}
+.case .burden-panel{grid-template-columns:1fr;border-radius:20px;margin-top:36px;min-height:0}.case .clock{height:390px;margin-top:8px}
+.case .burden-say{padding:0 20px 24px}.case .burden .line{min-height:2.800em}.case .burden .cap{margin-inline:8px}
+.case .burden-nav{gap:6px}.case .burden-nav button{padding:0 14px;font-size:14px}
+.case .feats{grid-template-columns:1fr 1fr;gap:8px;margin-top:36px}.case .feats li{padding:18px;min-height:196px;border-radius:16px}.case .feats svg{width:42px;height:42px}
+.case .feats b{font-size:19px}.case .feats span{font-size:14px;margin-top:6px}
+.case .raise{margin-top:8px;padding:24px 20px;border-radius:20px;min-height:540px}.case .mark-d{height:56%;right:12px;top:20px}.case .raise .sum{font-size:33vw}.case .raise .sum+p{margin-top:24px}
 .case [data-chapter=brand] .beat{padding-top:104px}
-.case .answers{display:block;margin-top:48px}.case .answers thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.case .answers tbody{display:block;border-top:1px solid var(--line)}
-.case .answers tr{display:grid;gap:14px;padding:26px 0 28px}
-.case .answers tbody th,.case .answers td{display:block;width:auto;padding:0}
-.case .answers td{font-size:17px;display:grid;grid-template-columns:92px 1fr;gap:12px}
-.case .answers td::before{content:attr(data-label);font-size:13px;line-height:1.9;letter-spacing:0;color:var(--quiet)}
-.case .answers-more.col{width:calc(100% - 32px)}
-.case .more>div p{font-size:17px}
+.case .who .sub{margin-inline:8px}.case .who ul{gap:8px}.case .who li{min-height:216px;padding:16px 4px;border-radius:16px}.case .who svg{width:60px;height:60px;margin-bottom:12px}.case .who b{font-size:14px;letter-spacing:-.02em}.case .who span{font-size:14px}
+.case .who+.voice{margin-top:8px}.case .voice .no{padding:14px 18px}.case .voice .yes{padding:18px 20px}
+.case .name .sub{margin-inline:8px}.case .name .split{border-radius:20px}.case .name .split p{padding:36px 14px 20px}.case .name .split b{font-size:21vw}.case .name .split span{font-size:14px;margin-top:18px}
+.case .peaks{grid-template-columns:repeat(3,1fr);gap:8px}.case .peaks li{padding:18px 12px 14px;border-radius:16px;font-size:15px}.case .peaks svg{margin-bottom:16px}
+.case .signset{gap:8px;grid-template-columns:repeat(3,1fr)}.case .signset li{padding:22px 6px 16px;gap:12px;border-radius:16px;font-size:14px}.case .signset svg{width:60px;height:60px}.case .signset li:last-child{display:none}
 }
-@media(prefers-reduced-motion:reduce){.case .answers *{transition:none}.case .more[open]>div{animation:none}}
+@media(prefers-reduced-motion:reduce){.case .clock .head,.case .mark-d .fly,.case .burden .turn{animation:none}.case .clock path,.case .peaks path{transition:none}}
+.case .nb{white-space:nowrap}
+.case [data-chapter=brand]>.col{width:calc(100% - 64px);max-width:1152px}.case [data-chapter=brand]>.col p{max-width:680px}
+.case .name .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.case .rooms-grid{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:12px;margin-top:56px}
+.case .rooms-grid .zoom{border-radius:20px}.case .rooms-grid .zoom img{position:absolute;inset:0}.case .rooms-grid .zoom{position:relative;min-height:100%}
+.case .rooms-grid .peaks{grid-template-columns:repeat(3,1fr);margin:0}
+.case .peaks path{stroke:var(--red)}.case .peaks li:hover{background:var(--red)}
+.case .things .zoom{height:min(520px,66svh)}.case .things .zoom img{height:100%;width:auto;max-width:none}
+@media(max-width:760px){
+.case [data-chapter=brand]>.col{width:calc(100% - 48px)}
+.case .raise{min-height:600px}.case .mark-d{height:46%}
+.case .name .split b{font-size:17.5vw}
+.case .rooms-grid{grid-template-columns:1fr;gap:8px;margin-top:36px}.case .rooms-grid .zoom{min-height:0;aspect-ratio:557/700}
+.case .things .zoom{height:min(340px,54svh)}
+}
+@media(min-width:761px){.case .rooms-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:stretch}.case .rooms-grid .zoom{min-height:0;aspect-ratio:557/759}.case .rooms-grid .peaks{grid-auto-rows:1fr}.case .rooms-grid .peaks li{display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px}.case .rooms-grid .peaks svg{height:min(62px,5.4vw);margin:0}}
+@media(max-width:760px){.case .raise .sum{font-size:min(33vw,190px)}.case .things .zoom{max-width:84vw}.case .things .zoom img{max-width:84vw;object-fit:cover}}

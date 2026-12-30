@@ -62,8 +62,29 @@
   const dock = document.querySelector('.dock');
   const links = [...dock.querySelectorAll('a')];
   const chapters = links.map(a => page.querySelector('[data-chapter="' + a.dataset.to + '"]'));
-  // each worry steps back as its answer comes forward
-  const answers = [...page.querySelectorAll('[data-answers] tbody tr')];
+  // the burden: a dandelion with one seed per person in 100
+  const burden = page.querySelector('[data-burden]'), clock = burden.querySelector('.clock'), picks = [...burden.querySelectorAll('.burden-nav button')];
+  const spread = Array.from({ length: 100 }, (_, i) => {
+    const a = (i * 137.508) % 360, r = 262 * Math.sqrt((i + 12) / 112), rad = (a - 90) * Math.PI / 180;
+    const at = (d, turn = 0, fx = 320, fy = 300) => `${(fx + d * Math.cos(rad + turn)).toFixed(1)} ${(fy + d * Math.sin(rad + turn)).toFixed(1)}`;
+    const x = 320 + r * Math.cos(rad), y = 300 + r * Math.sin(rad);
+    return { a, d: `M${at(26)}L${at(r)}` + [-1.05, -.55, 0, .55, 1.05].map(t => `M${at(r)}L${at(17, t, x, y)}`).join('') };
+  }).sort((p, q) => p.a - q.a);
+  clock.innerHTML = '<path class="stem" d="M320 326C326 470 300 600 330 760"/><g class="head">' + spread.map((s, k) => `<path style="--k:${k}" d="${s.d}"/>`).join('') + '<circle cx="320" cy="300" r="13" fill="#cf0337"/></g>';
+  const dots = [...clock.querySelectorAll('.head path')], big = burden.querySelector('p[data-big]'), line = burden.querySelector('p[data-say]');
+  let picked = -1, tour;
+  const pick = i => {
+    if (i === picked) return; picked = i; const b = picks[i];
+    picks.forEach((p, k) => p.setAttribute('aria-pressed', k === i)); dots.forEach((d, k) => d.classList.toggle('hit', k < +b.dataset.litN));
+    [[big, b.dataset.big], [line, b.dataset.say]].forEach(([el, text]) => { el.textContent = text; el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); });
+  };
+  picks.forEach((b, i) => b.addEventListener('click', () => { clearInterval(tour); pick(i); }));
+  const seen = (el, fn, threshold) => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { threshold }); o.observe(el); };
+  // it plays through once, then stays where it is; choosing a figure stops it
+  seen(clock, () => { pick(0); if (!reduced.matches) tour = setInterval(() => { if (picked === picks.length - 1) clearInterval(tour); else pick(picked + 1); }, 3200); }, .5);
+  const peaks = page.querySelector('[data-draw]'); [...peaks.children].forEach((li, k) => li.style.setProperty('--k', k));
+  seen(peaks, () => peaks.classList.add('drawn'), .15);
+  page.querySelector('.tally').innerHTML = Array.from({ length: 60 }, (_, i) => i === 37 ? '<i class="in"></i>' : '<i></i>').join('');
   let queued = false;
   function render() {
     queued = false;
@@ -77,7 +98,6 @@
         w.style.color = `rgb(${grey},${grey},${grey})`;
       });
     }
-    answers.forEach(r => r.classList.toggle('met', reduced.matches || r.getBoundingClientRect().top < h * .66));
     const g = geo.getBoundingClientRect();
     if (g.top < h && g.bottom > 0) drawLogo(clamp(-g.top / (g.height - h)) * .9999);
     const d = drive.getBoundingClientRect();
@@ -101,9 +121,9 @@
     strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); } });
     strip.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges); new ResizeObserver(edges).observe(strip); edges();
   });
-  const picture = document.querySelector('#picture'), big = picture.querySelector('img');
+  const picture = document.querySelector('#picture'), shown = picture.querySelector('img');
   page.querySelectorAll('.zoom').forEach(b => b.addEventListener('click', () => {
-    const img = b.querySelector('img'); big.src = img.currentSrc || img.src; big.alt = img.alt; picture.showModal();
+    const img = b.querySelector('img'); shown.src = img.currentSrc || img.src; shown.alt = img.alt; picture.showModal();
   }));
   picture.addEventListener('click', () => picture.close());
   render();
