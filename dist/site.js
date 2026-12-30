@@ -150,9 +150,20 @@
     o.el.classList.toggle('on', on);
     o.el.classList.remove('settled');
     o.el.querySelectorAll('a').forEach(a => { a.tabIndex = on ? 0 : -1; });
+    if (on) o.since = performance.now();
     if (on) o.timer = setTimeout(() => o.el.classList.add('settled'), 700);
   }
   objects.forEach(o => o.el.querySelectorAll('a').forEach(a => { a.tabIndex = -1; }));
+  // The to-do pile is cleared by the next sentence, "That's where we come in.", but never before it has landed.
+  const pile = objects.find(o => o.el.matches('.pile'));
+  pile.relief = words.slice(words.indexOf(pile.cue)).find(w => w.textContent === 'in.');
+  function clearPile(on) {
+    if (on === !!pile.clearing) return;
+    clearTimeout(pile.clearing);
+    pile.clearing = 0;
+    pile.el.classList.remove('clearing');
+    if (on) pile.clearing = setTimeout(() => pile.el.classList.add('clearing'), reduced.matches ? 0 : Math.max(0, pile.since + 2150 - performance.now()));
+  }
   // Break every line where it will break once its gaps are open. The words can then slide
   // along their own line to make room, and none of them ever drops to the next one.
   function lockLines() {
@@ -212,6 +223,7 @@
       const p = seen.get(o.cue);
       setObject(o, o.on ? p > .2 || o.el.contains(document.activeElement) : p > .5 && myTurn(o.el));
     });
+    clearPile(pile.on && seen.get(pile.relief) > (pile.clearing ? .2 : .5));
     // Wait for the photos: opening their gap moves the reel to its final place.
     reel.classList.toggle('revealed', objects[0].on && y > 60 && reelTop < h * .76);
     const visible = y > 140;
