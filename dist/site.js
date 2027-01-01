@@ -154,6 +154,16 @@
     if (on) o.timer = setTimeout(() => o.el.classList.add('settled'), 700);
   }
   objects.forEach(o => o.el.querySelectorAll('a').forEach(a => { a.tabIndex = -1; }));
+  // Pointing at a service plays its object again.
+  root.querySelectorAll('.offer .story').forEach(row => {
+    const inner = row.querySelector('.obj-inner');
+    row.addEventListener('pointerenter', e => {
+      const o = objects.find(o => o.el.contains(inner));
+      if (e.pointerType !== 'mouse' || reduced.matches || !o.on || performance.now() - o.since < 1900) return;
+      o.since = performance.now();
+      inner.classList.add('again'); void inner.offsetWidth; inner.classList.remove('again');
+    });
+  });
   // The to-do pile is cleared by the next sentence, "That's where we come in.", but never before it has landed.
   const pile = objects.find(o => o.el.matches('.pile'));
   pile.relief = words.slice(words.indexOf(pile.cue)).find(w => w.textContent === 'in.');
