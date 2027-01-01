@@ -167,7 +167,7 @@
   // Break every line where it will break once its gaps are open. The words can then slide
   // along their own line to make room, and none of them ever drops to the next one.
   function lockLines() {
-    const opening = [...objects.map(o => o.el), ...specials.filter(el => el.matches('.social,.campaigns'))];
+    const opening = [...objects.map(o => o.el), ...specials.filter(el => el.matches('.social,.campaigns,.digital'))];
     const stories = [...new Set(opening.map(el => el.closest('.story')))];
     root.querySelectorAll('.lock').forEach(br => br.remove());
     root.classList.add('measuring');
