@@ -210,7 +210,7 @@
     const specialsSeen = specials.map(el => progressAt(el.getBoundingClientRect()));
     const reelTop = reel.getBoundingClientRect().top;
     seen.forEach((progress, w) => {
-      const grey = Math.round(200 - 165 * progress);
+      const grey = Math.round(200 - (w.closest('.offer dd') ? 82 : 165) * progress);
       w.style.color = `rgb(${grey},${grey},${grey})`;
     });
     // Different on and off points, so nothing flickers when the scroll rests near the line.
